@@ -24,6 +24,8 @@ import { renderedTicksReducer } from './renderedTicksSlice';
 import { zoomReducer } from './zoomSlice';
 import { zoomSettingsReducer } from './zoomSettingsSlice';
 
+declare const RECHARTS_PUBLISHED: boolean;
+
 export type RechartsRootState = {
   brush: ReturnType<typeof brushReducer>;
   cartesianAxis: ReturnType<typeof cartesianAxisReducer>;
@@ -86,7 +88,8 @@ export const createRechartsStore = (
     middleware: getDefaultMiddleware =>
       getDefaultMiddleware({
         serializableCheck: false,
-        immutableCheck: !['commonjs', 'es6', 'production'].includes(process.env.NODE_ENV ?? ''),
+        // Keep the check when developing Recharts from source, and disable it in the published builds.
+        immutableCheck: typeof RECHARTS_PUBLISHED === 'undefined' && process.env.NODE_ENV !== 'production',
       }).concat([
         mouseClickMiddleware.middleware,
         /*

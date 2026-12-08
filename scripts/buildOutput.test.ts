@@ -1,8 +1,51 @@
 import { existsSync, readFileSync } from 'fs';
+import { spawnSync } from 'node:child_process';
 import { describe, it, expect } from 'vitest';
 import { globSync } from 'glob';
 
 import packageJson from '../package.json';
+
+describe.each(['es6', 'lib'])('%s build environment', folder => {
+  it.each([
+    ['development', true],
+    ['production', false],
+  ])('uses the consumer NODE_ENV=%s for warnings and Redux DevTools', (nodeEnv, devToolsEnabled) => {
+    const script = `
+      import { Global } from './${folder}/util/Global.js';
+      import { warn } from './${folder}/util/LogUtils.js';
+
+      const warnings = [];
+      console.warn = message => warnings.push(message);
+      warn(false, 'test warning');
+      process.stdout.write(JSON.stringify({ devToolsEnabled: Global.devToolsEnabled, warnings }));
+    `;
+    const result = spawnSync(process.execPath, ['--input-type=module', '--eval', script], {
+      encoding: 'utf8',
+      env: { ...process.env, NODE_ENV: nodeEnv },
+    });
+
+    expect(result.status, result.stderr).toBe(0);
+    expect(JSON.parse(result.stdout)).toEqual({ devToolsEnabled, warnings: devToolsEnabled ? ['test warning'] : [] });
+  });
+});
+
+it('keeps the Redux immutability check disabled when a consumer runs tests', () => {
+  const script = `
+    const { createRechartsStore } = require('./lib/state/store.js');
+    const { initialChartDataState } = require('./lib/state/chartDataSlice.js');
+
+    const point = { value: 0 };
+    const store = createRechartsStore({ chartData: { ...initialChartDataState, chartData: [point] } });
+    point.value = 1;
+    store.dispatch({ type: 'test' });
+  `;
+  const result = spawnSync(process.execPath, ['--eval', script], {
+    encoding: 'utf8',
+    env: { ...process.env, NODE_ENV: 'test' },
+  });
+
+  expect(result.status, result.stderr).toBe(0);
+});
 
 /**
  * If you see this test failing it means the build output has changed.

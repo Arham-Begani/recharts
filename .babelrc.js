@@ -1,12 +1,11 @@
-const env = process.env.NODE_ENV;
-
 module.exports = {
   plugins: [
     'babel-plugin-dev-expression',
     [
       'transform-define',
       {
-        'process.env.NODE_ENV': env,
+        // Leave process.env.NODE_ENV for the consumer's runtime or bundler.
+        RECHARTS_PUBLISHED: true,
       },
     ],
   ],
