@@ -23,6 +23,18 @@
     {
       "path": "bundlewatch-bundles/treeshaking-sankey.js",
       "maxSize": "300kB"
+    },
+    {
+      "path": "bundlewatch-bundles/production-line-minimal.js",
+      "maxSize": "57kB"
+    },
+    {
+      "path": "bundlewatch-bundles/production-cartesian-typical.js",
+      "maxSize": "78kB"
+    },
+    {
+      "path": "bundlewatch-bundles/production-polar-typical.js",
+      "maxSize": "67kB"
     }
   ],
   "ci": {
